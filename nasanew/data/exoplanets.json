@@ -1,0 +1,7 @@
+[
+  {"name":"Kepler-22b","mass":2.4,"radius":2.4,"distance":600,"confidence_score":0.92,"detection_method":"Transit"},
+  {"name":"Gliese 667 Cc","mass":3.8,"radius":1.5,"distance":23.6,"confidence_score":0.85,"detection_method":"Radial Velocity"},
+  {"name":"Proxima Centauri b","mass":1.27,"radius":1.08,"distance":4.24,"confidence_score":0.95,"detection_method":"Radial Velocity"},
+  {"name":"HD 209458 b","mass":0.69,"radius":1.38,"distance":159,"confidence_score":0.88,"detection_method":"Transit"},
+  {"name":"WASP-12b","mass":1.47,"radius":1.79,"distance":1400,"confidence_score":0.78,"detection_method":"Transit"}
+]

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ExoDiscover - AI-Powered Exoplanet Detection</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Chart & Supabase (kept as before) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar glass-3d">
+        <div class="nav-inner container">
+            <div class="nav-brand">
+                <i class="fas fa-rocket"></i>
+                <span>ExoDiscover</span>
+            </div>
+
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#analyze" class="nav-link">Analyze</a>
+                <a href="#results" class="nav-link">Results</a>
+                <a href="#insights" class="nav-link">Insights</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+
+            <div class="nav-actions">
+                <div class="auth-controls">
+                    <span id="userInfo" class="user-info"></span>
+                    <button class="btn btn-small guest-only" id="loginBtn">Login</button>
+                    <button class="btn btn-small auth-required" id="logoutBtn" style="display:none">Logout</button>
+                </div>
+
+                <button class="btn btn-small" id="aiConfigBtn" title="Configure AI" onclick="aiAnalyzer?.showAIConfigModal && aiAnalyzer.showAIConfigModal()">
+                    <i class="fas fa-brain"></i>
+                </button>
+
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Mobile menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- HERO -->
+        <section id="home" class="hero-section">
+            <div class="hero-layer starfield" aria-hidden="true"></div>
+            <div class="hero-layer planets" aria-hidden="true">
+                <div class="planet planet-1"></div>
+                <div class="planet planet-2"></div>
+                <div class="planet planet-3"></div>
+            </div>
+
+            <div class="container hero-inner">
+                <div class="hero-card glass-3d tilt" data-tilt>
+                    <div class="hero-top">
+                        <h1 class="hero-title">
+                            <span class="title-main">Uncover New Worlds</span>
+                            <span class="title-sub">with AI-driven Exoplanet Discovery</span>
+                        </h1>
+                        <p class="hero-description">
+                            Transform NASA light-curves into discoveries. Upload datasets, run analysis, and visualize results — all in one elegant console.
+                        </p>
+                    </div>
+
+                    <div class="hero-bottom">
+                        <div class="hero-actions">
+                            <button class="btn btn-primary" onclick="scrollToSection('analyze')"><i class="fas fa-play"></i> Start Exploring</button>
+                            <button class="btn btn-outline" onclick="scrollToSection('insights')"><i class="fas fa-info-circle"></i> Learn More</button>
+                        </div>
+
+                        <div class="hero-stats">
+                            <div class="stat-card glass-3d">
+                                <div class="stat-number" id="totalDetections">2,500+</div>
+                                <div class="stat-label">Exoplanets Detected</div>
+                            </div>
+                            <div class="stat-card glass-3d">
+                                <div class="stat-number" id="avgConfidence">98.7%</div>
+                                <div class="stat-label">Avg Confidence</div>
+                            </div>
+                            <div class="stat-card glass-3d">
+                                <div class="stat-number" id="missionsCount">15</div>
+                                <div class="stat-label">NASA Missions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UPLOAD & ANALYZE -->
+        <section id="analyze" class="analyze-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Upload & Analyze</h2>
+                    <p>Drop NASA CSV or JSON data and run the AI analysis pipeline.</p>
+                </div>
+
+                <div class="upload-grid">
+                    <div id="uploadArea" class="upload-area glass-3d" tabindex="0">
+                        <div class="upload-inner">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h3>Drop your dataset files here</h3>
+                            <p>or <span class="upload-link" id="browseLink">browse to choose files</span></p>
+                            <div class="upload-formats">
+                                <span class="format-tag">CSV</span>
+                                <span class="format-tag">JSON</span>
+                                <span class="format-tag">FITS</span>
+                            </div>
+                        </div>
+                        <input id="fileInput" type="file" accept=".csv,.json,.fits" hidden multiple>
+                    </div>
+
+                    <aside class="upload-settings glass-3d">
+                        <h4>Analysis Settings</h4>
+                        <div class="settings-grid">
+                            <label class="setting-item"><input type="checkbox" checked> Pre-process data</label>
+                            <label class="setting-item"><input type="checkbox" checked> Remove outliers</label>
+                            <label class="setting-item"><input type="checkbox"> Advanced filtering</label>
+                        </div>
+
+                        <div class="analyze-actions">
+                            <button id="analyzeBtn" class="btn btn-primary btn-large" disabled><i class="fas fa-search"></i> Analyze Now</button>
+                            <div id="uploadProgress" class="upload-progress" style="display:none">
+                                <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+                                <div id="progressText" class="progress-text">Processing...</div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTS -->
+        <section id="results" class="results-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Detection Results</h2>
+                    <p>AI-powered analysis of uploaded datasets</p>
+                </div>
+
+                <div class="results-summary">
+                    <div class="summary-card glass-3d">
+                        <div class="card-icon"><i class="fas fa-globe"></i></div>
+                        <div class="card-content">
+                            <span class="card-number" id="totalDetectionsCard">0</span>
+                            <span class="card-label">Total Detections</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card glass-3d">
+                        <div class="card-icon"><i class="fas fa-star"></i></div>
+                        <div class="card-content">
+                            <span class="card-number" id="highConfidence">0</span>
+                            <span class="card-label">High Confidence</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card glass-3d">
+                        <div class="card-icon"><i class="fas fa-bug"></i></div>
+                        <div class="card-content">
+                            <span class="card-number" id="falsePositives">0</span>
+                            <span class="card-label">False Positives</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card glass-3d">
+                        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="card-content">
+                            <span class="card-number" id="avgConfidenceCard">0%</span>
+                            <span class="card-label">Avg Confidence</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-content">
+                    <div class="charts-container">
+                        <div class="chart-card glass-3d">
+                            <h4>Task Completion</h4>
+                            <canvas id="taskChart"></canvas>
+                        </div>
+                        <div class="chart-card glass-3d">
+                            <h4>Detection Confidence</h4>
+                            <canvas id="confidenceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="data-management-section glass-3d">
+                        <div class="data-header">
+                            <h4>Task Management</h4>
+                            <button class="btn btn-primary" onclick="document.getElementById('taskForm').style.display='block'">
+                                <i class="fas fa-plus"></i> Add Task
+                            </button>
+                        </div>
+
+                        <form id="taskForm" class="data-form" style="display:none">
+                            <div class="form-group"><label for="taskTitle">Task Title</label><input id="taskTitle" name="title" required></div>
+                            <div class="form-group"><label for="taskDescription">Description</label><textarea id="taskDescription" name="description" rows="3"></textarea></div>
+                            <div class="form-group"><label for="taskStatus">Status</label>
+                                <select id="taskStatus" name="status"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select>
+                            </div>
+                            <div class="form-actions"><button class="btn btn-primary" type="submit">Add Task</button><button class="btn btn-outline" type="button" onclick="document.getElementById('taskForm').style.display='none'">Cancel</button></div>
+                        </form>
+
+                        <div id="tasksList" class="data-list"></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- INSIGHTS -->
+        <section id="insights" class="insights-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Model Insights</h2>
+                    <p>Training data, architecture and visualizations</p>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="info-card glass-3d">
+                        <h4>Training Dataset</h4>
+                        <div class="dataset-info">
+                            <div class="dataset-item"><span>NASA Missions:</span><strong>Kepler, TESS, Spitzer</strong></div>
+                            <div class="dataset-item"><span>Total Samples:</span><strong>2.5M+ observations</strong></div>
+                            <div class="dataset-item"><span>Confirmed Exoplanets:</span><strong>4,500+</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card glass-3d">
+                        <h4>Sales Trends</h4>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+
+                    <div class="chart-card glass-3d">
+                        <h4>User Activity</h4>
+                        <canvas id="userChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <div class="section-header"><h2>About ExoDiscover</h2><p>Advancing exoplanet discovery through AI</p></div>
+                <div class="about-grid">
+                    <div class="about-text glass-3d">
+                        <h3>Our Mission</h3>
+                        <p>ExoDiscover leverages machine learning to analyze NASA light curves and detect exoplanet transits that are otherwise hard to find.</p>
+                        <h3>Tech Stack</h3>
+                        <div class="tech-stack">
+                            <div class="tech-item"><i class="fab fa-python"></i><span>Python & TensorFlow</span></div>
+                            <div class="tech-item"><i class="fas fa-database"></i><span>NASA Archives</span></div>
+                        </div>
+                    </div>
+
+                    <div class="link-card glass-3d">
+                        <h4>Resources</h4>
+                        <div class="link-list">
+                            <a class="link-item" href="#"><i class="fab fa-github"></i> GitHub Repository</a>
+                            <a class="link-item" href="#"><i class="fas fa-file-alt"></i> Research Paper</a>
+                            <a class="link-item" href="#"><i class="fas fa-database"></i> NASA Datasets</a>
+                        </div>
+                        <h4 style="margin-top:1rem">Team</h4>
+                        <div id="usersList" class="team-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand"><i class="fas fa-rocket"></i><span>ExoDiscover</span></div>
+            <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+            <div class="footer-social"><a href="#"><i class="fab fa-twitter"></i></a><a href="#"><i class="fab fa-github"></i></a></div>
+        </div>
+        <div class="footer-bottom container">&copy; 2024 ExoDiscover. Powered by NASA data and AI.</div>
+    </footer>
+
+    <!-- Authentication Modal (kept minimal - app.js handles open/close) -->
+    <div id="authModal" class="modal" style="display:none">
+        <div class="modal-content glass-3d">
+            <div class="modal-header"><h3>Authenticate</h3><button class="modal-close" onclick="closeAuthModal()">×</button></div>
+            <div class="modal-body">
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group"><label>Email</label><input name="email" type="email" required></div>
+                    <div class="form-group"><label>Password</label><input name="password" type="password" required></div>
+                    <div class="form-actions"><button class="btn btn-primary" id="loginSubmit">Sign in</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/script.js" defer></script>
+</body>
+</html>
